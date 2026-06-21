@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DAPA SHOP - Premium Database</title>
+
+  <!-- Typography -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+
+  <style>
+    :root {
+      /* New Vibrant Theme: Neon Purple / Pink Fusion */
+      --bg-dark: #05020a;
+      --accent: #b829ff;
+      --accent-glow: rgba(184, 41, 255, 0.4);
+      --glass-bg: rgba(20, 15, 30, 0.5);
+      --glass-border: rgba(184, 41, 255, 0.2);
+      --text-main: #ffffff;
+      --text-muted: rgba(255, 255, 255, 0.6);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: 'Inter', sans-serif;
+      height: 100vh;
+      overflow: hidden; 
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* --- SCROLLBAR --- */
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: var(--bg-dark); }
+    ::-webkit-scrollbar-thumb { background: var(--glass-border); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+    /* --- CANVAS BACKGROUND --- */
+    #particleCanvas {
+      position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+      z-index: 0; pointer-events: none;
+    }
+
+    /* --- COMMON UI --- */
+    .glass-panel {
+      background: var(--glass-bg);
+      backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.8), inset 0 0 20px rgba(184, 41, 255, 0.05);
+      position: relative; z-index: 10;
+    }
+
+    /* --- LOGIN SECTION --- */
+    #loginSection {
+      width: 100%; height: 100vh;
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      transition: transform 0.8s cubic-bezier(0.8, 0, 0.2, 1), opacity 0.8s ease;
+      background: radial-gradient(circle at center, rgba(184, 41, 255, 0.1) 0%, transparent 60%);
+    }
+    
+    .brand-logo {
+      font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 700;
+      letter-spacing: 4px; text-align: center; color: var(--accent);
+      text-shadow: 0 0 10px var(--accent-glow); margin-bottom: 30px;
+      display: flex; justify-content: center; align-items: center; gap: 10px;
+    }
+
+    .cyber-login-box {
+      display: flex; flex-direction: column; align-items: center;
+      width: 100%; max-width: 400px; position: relative; z-index: 10;
+    }
+
+    .scanner-icon {
+      font-size: 70px; color: var(--accent); margin-bottom: 20px;
+      animation: pulseGlow 2s infinite alternate; text-shadow: 0 0 20px var(--accent-glow);
+    }
+    @keyframes pulseGlow {
+      from { filter: drop-shadow(0 0 10px var(--accent)); transform: scale(1); }
+      to { filter: drop-shadow(0 0 30px var(--accent)); transform: scale(1.05); }
+    }
+
+    .brand-logo-large {
+      font-family: 'Space Grotesk', sans-serif; font-size: 36px; font-weight: 700;
+      letter-spacing: 12px; color: #fff; text-shadow: 0 0 15px rgba(255,255,255,0.4);
+      margin-bottom: 40px; text-transform: uppercase; display: flex; gap: 15px; align-items: center;
+    }
+
+    .cyber-input-wrapper { width: 100%; margin-bottom: 30px; position: relative; }
+    .cyber-input {
+      width: 100%; background: transparent; border: none; border-bottom: 2px solid rgba(255,255,255,0.2);
+      padding: 10px 0; color: #fff; font-size: 16px; font-family: 'Space Grotesk', sans-serif;
+      outline: none; transition: 0.4s; text-align: center; letter-spacing: 2px;
+    }
+    .cyber-input:focus { border-bottom-color: var(--accent); box-shadow: 0 10px 10px -10px var(--accent-glow); }
+    .cyber-input::placeholder { color: rgba(255,255,255,0.3); letter-spacing: 4px; text-transform: uppercase; font-size: 12px; }
+
+    .btn-cyber {
+      position: relative; background: rgba(184, 41, 255, 0.05); color: var(--accent);
+      border: 1px solid var(--accent); padding: 16px 40px; font-family: 'Space Grotesk', sans-serif;
+      font-size: 14px; font-weight: 700; letter-spacing: 4px; cursor: pointer;
+      transition: 0.3s; text-transform: uppercase; clip-path: polygon(10% 0, 100% 0, 90% 100%, 0% 100%);
+      margin-top: 10px; width: 100%; display: flex; justify-content: center; align-items: center; gap: 10px;
+    }
+    .btn-cyber:hover {
+      background: var(--accent); color: var(--bg-dark); box-shadow: 0 0 30px var(--accent-glow); transform: scale(1.05);
+    }
+
+    .login-hint-cyber {
+      margin-top: 40px; font-family: 'Inter', sans-serif; font-size: 11px;
+      color: rgba(255,255,255,0.4); text-align: center; letter-spacing: 1px; line-height: 1.8;
+    }
+    .login-hint-cyber span { color: var(--accent); font-weight: 600; }
+
+    /* --- DASHBOARD SECTION --- */
+    #dashboardSection {
+      display: none; opacity: 0; width: 100%; height: 100vh;
+      flex-direction: column; align-items: center; padding: 40px 20px;
+      transition: opacity 0.5s ease; position: relative; z-index: 10;
+      overflow-y: auto;
+    }
+
+    .dash-header {
+      width: 100%; max-width: 1200px; display: flex; justify-content: space-between;
+      align-items: center; margin-bottom: 20px; padding-bottom: 20px;
+      border-bottom: 1px solid var(--glass-border);
+    }
+
+    .header-actions { display: flex; align-items: center; gap: 25px; }
+    
+    .cart-icon-wrapper {
+      position: relative; cursor: pointer; color: var(--text-muted); font-size: 24px; transition: 0.3s;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .cart-icon-wrapper:hover { color: var(--accent); text-shadow: 0 0 15px var(--accent-glow); }
+    .cart-badge {
+      position: absolute; top: -6px; right: -8px; background: var(--accent); color: var(--text-main);
+      font-size: 10px; font-weight: 700; width: 18px; height: 18px; display: flex; align-items: center; justify-content: center;
+      border-radius: 50%; box-shadow: 0 0 10px var(--accent-glow); transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    
+    .btn-logout {
+      background: transparent; color: var(--text-muted); border: 1px solid transparent;
+      padding: 8px 16px; border-radius: 6px; cursor: pointer; transition: 0.3s;
+      font-family: 'Inter', sans-serif; font-size: 13px; display: flex; align-items: center; gap: 6px;
+    }
+    .btn-logout:hover { color: #ff3366; border-color: rgba(255,51,102,0.3); background: rgba(255,51,102,0.1); }
+    
+    .welcome-text {
+      width: 100%; max-width: 1200px; text-align: right; color: var(--text-muted);
+      font-size: 13px; margin-bottom: 30px; font-family: 'Space Grotesk', sans-serif;
+    }
+    .welcome-text span { color: var(--accent); font-weight: 600; text-shadow: 0 0 5px var(--accent-glow); }
+
+    /* Holographic Search */
+    .search-wrapper { width: 100%; max-width: 600px; position: relative; perspective: 1000px; margin: 0 auto; }
+    .search-box {
+      width: 100%; background: rgba(0,0,0,0.6); border: 1px solid var(--glass-border);
+      border-radius: 30px; padding: 16px 20px 16px 50px; color: var(--accent);
+      font-family: 'Space Grotesk', sans-serif; font-size: 16px; outline: none;
+      transition: all 0.3s; backdrop-filter: blur(10px);
+    }
+    .search-box::placeholder { color: var(--text-muted); font-family: 'Inter', sans-serif; font-weight: 300; }
+    .search-box:focus { border-color: var(--accent); background: rgba(184, 41, 255, 0.05); animation: holoSearchPulse 2s infinite alternate; }
+    @keyframes holoSearchPulse {
+      0% { box-shadow: 0 0 10px var(--accent-glow), inset 0 0 5px var(--accent-glow); }
+      100% { box-shadow: 0 0 20px var(--accent-glow), inset 0 0 10px var(--accent-glow); }
+    }
+    .search-icon-lg { position: absolute; left: 20px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 20px; transition: 0.3s; }
+    .search-box:focus + .search-icon-lg { color: var(--accent); text-shadow: 0 0 10px var(--accent); }
+
+    /* Product Grid */
+    .product-grid {
+      width: 100%; max-width: 1200px; display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 30px;
+      margin-top: 40px; padding-bottom: 60px;
+    }
+    .product-card {
+      background: var(--glass-bg); border: 1px solid var(--glass-border);
+      border-radius: 16px; padding: 15px; display: flex; flex-direction: column; gap: 15px;
+      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s ease, border-color 0.4s;
+      backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px);
+      transform-origin: center; animation: slideUp 0.6s ease forwards; opacity: 0;
+    }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+    .product-card:hover {
+      transform: translateY(-8px); border-color: var(--accent);
+      box-shadow: 0 15px 35px rgba(0,0,0,0.6), 0 0 15px var(--accent-glow);
+    }
+    
+    .product-img-wrapper { position: relative; width: 100%; height: 200px; border-radius: 10px; overflow: hidden; border: 1px solid rgba(255,255,255,0.05); }
+    .product-img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
+    .product-card:hover .product-img { transform: scale(1.05); }
+    
+    .product-info { display: flex; flex-direction: column; gap: 6px; flex-grow: 1; }
+    .product-name { font-family: 'Space Grotesk', sans-serif; font-size: 16px; font-weight: 600; line-height: 1.3; }
+    .product-price { color: var(--accent); font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 16px; text-shadow: 0 0 5px var(--accent-glow); }
+    
+    .btn-neon-small {
+      width: 100%; padding: 12px; background: rgba(184, 41, 255, 0.05); color: var(--accent);
+      border: 1px solid var(--accent); border-radius: 8px; cursor: pointer;
+      font-family: 'Space Grotesk', sans-serif; font-size: 13px; font-weight: 600; letter-spacing: 1px;
+      transition: 0.3s; margin-top: auto; display: flex; justify-content: center; align-items: center; gap: 8px;
+    }
+    .btn-neon-small:hover { background: var(--accent); color: var(--text-main); box-shadow: 0 0 15px var(--accent-glow); }
+
+    /* --- CART SIDEBAR --- */
+    .cart-overlay {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.6); z-index: 999; display: none; opacity: 0; transition: opacity 0.3s;
+      backdrop-filter: blur(5px);
+    }
+    .cart-sidebar {
+      position: fixed; top: 0; right: -450px; width: 100%; max-width: 420px; height: 100%;
+      background: rgba(10, 5, 15, 0.8); backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px);
+      border-left: 1px solid var(--glass-border); box-shadow: -10px 0 40px rgba(0,0,0,0.8);
+      z-index: 1000; display: flex; flex-direction: column; transition: right 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .cart-sidebar.open { right: 0; }
+    .cart-overlay.open { display: block; opacity: 1; }
+
+    .cart-header { padding: 30px 25px; border-bottom: 1px solid var(--glass-border); display: flex; justify-content: space-between; align-items: center; }
+    .cart-header h2 { font-family: 'Space Grotesk', sans-serif; font-size: 18px; color: var(--accent); text-shadow: 0 0 10px var(--accent-glow); display: flex; align-items: center; gap: 10px; }
+    .close-cart { background: transparent; border: none; color: var(--text-muted); font-size: 26px; cursor: pointer; transition: 0.3s; }
+    .close-cart:hover { color: #ff3366; transform: rotate(90deg); }
+
+    .cart-items { flex: 1; overflow-y: auto; padding: 25px; display: flex; flex-direction: column; gap: 15px; }
+    .cart-item {
+      display: flex; gap: 15px; padding: 15px; background: rgba(0,0,0,0.4);
+      border: 1px solid rgba(255,255,255,0.05); border-radius: 12px;
+      animation: holoReveal 0.4s forwards;
+    }
+    .cart-item-img { width: 65px; height: 65px; border-radius: 8px; object-fit: cover; border: 1px solid rgba(255,255,255,0.1); }
+    .cart-item-details { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+    .cart-item-title { font-family: 'Space Grotesk', sans-serif; font-size: 14px; font-weight: 600; line-height: 1.2; }
+    .cart-item-price { color: var(--accent); font-size: 13px; font-weight: 700; text-shadow: 0 0 5px var(--accent-glow); }
+    
+    .cart-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+    .qty-controls { display: flex; align-items: center; gap: 10px; }
+    .btn-qty { background: rgba(184, 41, 255, 0.1); color: var(--accent); border: 1px solid var(--glass-border); width: 24px; height: 24px; border-radius: 6px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 14px; transition: 0.2s; }
+    .btn-qty:hover { background: var(--accent); color: var(--text-main); border-color: var(--accent); box-shadow: 0 0 10px var(--accent-glow); }
+    .qty-val { font-size: 14px; font-weight: 600; width: 20px; text-align: center; }
+    
+    .btn-remove { background: transparent; border: none; color: #ff3366; font-size: 18px; cursor: pointer; transition: 0.2s; display: flex; align-items: center; }
+    .btn-remove:hover { text-shadow: 0 0 10px rgba(255,51,102,0.5); transform: scale(1.1); }
+
+    .cart-footer { padding: 30px 25px; border-top: 1px solid var(--glass-border); background: rgba(0,0,0,0.6); }
+    .cart-total { display: flex; justify-content: space-between; font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 700; margin-bottom: 20px; color: var(--text-main); }
+    
+    .btn-checkout {
+      width: 100%; padding: 16px; background: rgba(184, 41, 255, 0.05); color: var(--accent);
+      border: 1px solid var(--accent); border-radius: 10px; font-family: 'Space Grotesk', sans-serif;
+      font-size: 15px; font-weight: 700; cursor: pointer; transition: 0.3s;
+      display: flex; justify-content: center; align-items: center; gap: 10px; letter-spacing: 1px;
+    }
+    .btn-checkout:hover { background: var(--accent); color: var(--text-main); box-shadow: 0 0 25px var(--accent-glow); }
+
+    @media (max-width: 768px) {
+      .dash-header { flex-direction: column; gap: 20px; }
+      .search-wrapper { margin-top: 10px; }
+      .product-grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px; }
+      .cart-sidebar { width: 100%; max-width: 100%; right: -100%; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Minimal Antigravity Particles -->
+  <canvas id="particleCanvas"></canvas>
+
+  <!-- LOGIN VIEW -->
+  <div id="loginSection">
+    <div class="cyber-login-box">
+      <i class="ri-fingerprint-line scanner-icon"></i>
+      <div class="brand-logo-large">
+        <i class="ri-vip-diamond-fill" style="color: var(--accent);"></i> DAPA
+      </div>
+
+      <form onsubmit="event.preventDefault(); processLogin();" style="width: 100%;">
+        <div class="cyber-input-wrapper">
+          <input type="text" class="cyber-input" placeholder="Enter Identity" id="userId" required autocomplete="off">
+        </div>
+        <div class="cyber-input-wrapper">
+          <input type="password" class="cyber-input" placeholder="Passcode" id="userPass" required>
+        </div>
+        <button type="submit" class="btn-cyber" id="loginBtn">
+          <i class="ri-scan-2-line"></i> AUTHENTICATE
+        </button>
+      </form>
+
+      <div class="login-hint-cyber">
+        <p>Akses Admin: <span>admin / 123</span></p>
+        <p>Akses Pengguna: <span>Bebas isi apa saja</span></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- DASHBOARD VIEW (PRODUCTS) -->
+  <div id="dashboardSection">
+    <div class="dash-header">
+      <div class="brand-logo" style="margin:0; font-size: 20px;"><i class="ri-vip-diamond-fill"></i> DAPA SHOP</div>
+      
+      <div class="header-actions">
+        <div class="cart-icon-wrapper" onclick="toggleCart()">
+          <i class="ri-shopping-cart-2-line"></i>
+          <span class="cart-badge" id="cartCount">0</span>
+        </div>
+        <button class="btn-logout" onclick="processLogout()"><i class="ri-shut-down-line"></i> DISCONNECT</button>
+      </div>
+    </div>
+    
+    <div class="welcome-text" id="welcomeText">
+      Logged in as: <span id="displayRole">Pelanggan</span> (<span id="displayUser"></span>)
+    </div>
+
+    <!-- Holographic Search -->
+    <div class="search-wrapper">
+      <input type="text" class="search-box" id="holoSearch" placeholder="Cari perlengkapan cybernetic..." autocomplete="off">
+      <i class="ri-search-eye-line search-icon-lg"></i>
+    </div>
+
+    <!-- Product Grid -->
+    <div class="product-grid" id="productGrid"></div>
+  </div>
+
+  <!-- CART SIDEBAR -->
+  <div class="cart-overlay" id="cartOverlay" onclick="toggleCart()"></div>
+  <div class="cart-sidebar" id="cartSidebar">
+    <div class="cart-header">
+      <h2><i class="ri-shopping-cart-2-fill"></i> SECURE CART</h2>
+      <button class="close-cart" onclick="toggleCart()"><i class="ri-close-line"></i></button>
+    </div>
+    
+    <div class="cart-items" id="cartItemsContainer"></div>
+    
+    <div class="cart-footer">
+      <div class="cart-total">
+        <span>TOTAL DATA:</span>
+        <span id="cartTotalPrice">Rp 0</span>
+      </div>
+      <button class="btn-checkout" onclick="checkoutWA()">
+        <i class="ri-whatsapp-line"></i> HUBUNGI VIA WHATSAPP
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // --- LOGIN & ROLE LOGIC ---
+    let currentUser = "";
+
+    const loginSec = document.getElementById("loginSection");
+    const dashSec = document.getElementById("dashboardSection");
+
+    function processLogin() {
+      const btn = document.getElementById("loginBtn");
+      const userField = document.getElementById("userId").value;
+      currentUser = userField;
+      
+      btn.innerHTML = '<i class="ri-loader-4-line ri-spin"></i> UPLINKING...';
+      
+      setTimeout(() => {
+        btn.innerHTML = '<i class="ri-check-line"></i> GRANTED';
+        btn.style.background = 'var(--accent)';
+        btn.style.color = 'var(--text-main)';
+
+        setTimeout(() => {
+          loginSec.style.transform = 'translateY(-30px) scale(0.95)';
+          loginSec.style.opacity = '0';
+          
+          setTimeout(() => {
+            loginSec.style.display = 'none';
+            dashSec.style.display = 'flex';
+            document.body.style.overflow = 'auto';
+            
+            let detectedRole = (currentUser.toLowerCase() === "admin") ? "Admin" : "Pelanggan";
+            document.getElementById("displayRole").innerText = detectedRole;
+            document.getElementById("displayUser").innerText = currentUser;
+
+            void dashSec.offsetWidth;
+            dashSec.style.opacity = '1';
+            
+            renderProducts(document.getElementById('holoSearch').value);
+
+            btn.innerHTML = '<i class="ri-login-box-line"></i> INITIALIZE';
+            btn.style.background = 'transparent';
+            btn.style.color = 'var(--accent)';
+            loginSec.style.transform = 'none';
+          }, 500);
+        }, 800);
+      }, 1000);
+    }
+
+    function processLogout() {
+      dashSec.style.opacity = '0';
+      document.body.style.overflow = 'hidden'; 
+      
+      setTimeout(() => {
+        dashSec.style.display = 'none';
+        loginSec.style.display = 'block';
+        document.getElementById('userId').value = '';
+        document.getElementById('userPass').value = '';
+        
+        cartData = [];
+        updateCartUI();
+
+        void loginSec.offsetWidth;
+        loginSec.style.opacity = '1';
+      }, 500);
+    }
+
+    // --- CYBERNETIC STREETWEAR & GEAR MOCK DATA ---
+    const products = [
+      { id: 1, name: "Cyber-Jacket MK.IV", price: "Rp 3.500.000", numPrice: 3500000, image: "https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=500&q=80" },
+      { id: 2, name: "Haptic Feedback Gloves", price: "Rp 1.850.000", numPrice: 1850000, image: "https://images.unsplash.com/photo-1616423640778-28d1b53229bd?auto=format&fit=crop&w=500&q=80" },
+      { id: 3, name: "Neon-Tread Sneakers", price: "Rp 5.200.000", numPrice: 5200000, image: "https://images.unsplash.com/photo-1552346154-21d32810baa3?auto=format&fit=crop&w=500&q=80" },
+      { id: 4, name: "Augmented Vision Visor", price: "Rp 7.990.000", numPrice: 7990000, image: "https://images.unsplash.com/photo-1535295972055-1c762f4483e5?auto=format&fit=crop&w=500&q=80" },
+      { id: 5, name: "Exo-Spine Posture Brace", price: "Rp 12.000.000", numPrice: 12000000, image: "https://images.unsplash.com/photo-1580247817119-c6ca4f796af2?auto=format&fit=crop&w=500&q=80" },
+      { id: 6, name: "Thermal Stealth Cloak", price: "Rp 9.500.000", numPrice: 9500000, image: "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=500&q=80" },
+      { id: 7, name: "Neural Link Earbuds", price: "Rp 2.450.000", numPrice: 2450000, image: "https://images.unsplash.com/photo-1590658268037-6bf12165a8df?auto=format&fit=crop&w=500&q=80" },
+      { id: 8, name: "Aero-Tech Backpack", price: "Rp 4.100.000", numPrice: 4100000, image: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=500&q=80" }
+    ];
+
+    let cartData = [];
+
+    // --- RENDER PRODUCTS ---
+    function renderProducts(query = "") {
+      const grid = document.getElementById("productGrid");
+      grid.innerHTML = "";
+      
+      const filtered = products.filter(p => p.name.toLowerCase().includes(query.toLowerCase()));
+      
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div style="grid-column: 1/-1; text-align:center; padding: 50px; color: var(--text-muted); font-family: 'Space Grotesk'; font-size: 18px;">
+          <i class="ri-file-search-line" style="font-size: 40px; display:block; margin-bottom:10px;"></i>
+          No items found in databank.
+        </div>`;
+        return;
+      }
+      
+      filtered.forEach((p, index) => {
+        const delay = index * 0.05; 
+        grid.innerHTML += `
+          <div class="product-card" style="animation-delay: ${delay}s;">
+            <div class="product-img-wrapper">
+              <img src="${p.image}" class="product-img" alt="${p.name}">
+            </div>
+            <div class="product-info">
+              <div class="product-name">${p.name}</div>
+              <div class="product-price">${p.price}</div>
+            </div>
+            <button class="btn-neon-small" onclick="addToCart(${p.id})">
+              BELI <i class="ri-shopping-cart-2-line"></i>
+            </button>
+          </div>
+        `;
+      });
+    }
+
+    renderProducts();
+
+    // --- CART LOGIC ---
+    function toggleCart() {
+      const sidebar = document.getElementById('cartSidebar');
+      const overlay = document.getElementById('cartOverlay');
+      sidebar.classList.toggle('open');
+      overlay.classList.toggle('open', sidebar.classList.contains('open'));
+    }
+
+    function addToCart(id) {
+      const product = products.find(p => p.id === id);
+      const existing = cartData.find(item => item.id === id);
+      
+      if(existing) {
+        existing.qty++;
+      } else {
+        cartData.push({...product, qty: 1});
+      }
+      
+      const badge = document.getElementById('cartCount');
+      badge.style.transform = 'scale(1.5)';
+      setTimeout(() => badge.style.transform = 'scale(1)', 200);
+      
+      updateCartUI();
+    }
+
+    function updateCartUI() {
+      document.getElementById('cartCount').innerText = cartData.reduce((sum, item) => sum + item.qty, 0);
+      
+      const container = document.getElementById('cartItemsContainer');
+      if(cartData.length === 0) {
+        container.innerHTML = `<div style="text-align:center; padding: 40px 20px; color: var(--text-muted); font-family:'Space Grotesk';">
+          <i class="ri-shopping-cart-line" style="font-size:40px; display:block; margin-bottom:10px; opacity:0.5;"></i>
+          No data fragments in transmission cart.
+        </div>`;
+        document.getElementById('cartTotalPrice').innerText = 'Rp 0';
+        return;
+      }
+      
+      container.innerHTML = '';
+      let total = 0;
+      cartData.forEach(item => {
+        const itemTotal = item.numPrice * item.qty;
+        total += itemTotal;
+        container.innerHTML += `
+          <div class="cart-item">
+            <img src="${item.image}" class="cart-item-img">
+            <div class="cart-item-details">
+                <div class="cart-item-title">${item.name}</div>
+                <div class="cart-item-price">Rp ${itemTotal.toLocaleString('id-ID')}</div>
+                <div class="cart-actions">
+                    <div class="qty-controls">
+                        <button class="btn-qty" onclick="changeQty(${item.id}, -1)"><i class="ri-subtract-line"></i></button>
+                        <span class="qty-val">${item.qty}</span>
+                        <button class="btn-qty" onclick="changeQty(${item.id}, 1)"><i class="ri-add-line"></i></button>
+                    </div>
+                    <button class="btn-remove" onclick="removeFromCart(${item.id})" title="Remove"><i class="ri-delete-bin-line"></i></button>
+                </div>
+            </div>
+          </div>
+        `;
+      });
+      document.getElementById('cartTotalPrice').innerText = 'Rp ' + total.toLocaleString('id-ID');
+    }
+
+    function changeQty(id, delta) {
+      const item = cartData.find(i => i.id === id);
+      if(item) {
+        item.qty += delta;
+        if(item.qty <= 0) {
+          removeFromCart(id);
+        } else {
+          updateCartUI();
+        }
+      }
+    }
+
+    function removeFromCart(id) {
+      cartData = cartData.filter(i => i.id !== id);
+      updateCartUI();
+    }
+
+    function checkoutWA() {
+      if(cartData.length === 0) {
+        alert("Transmission cart is empty. Please acquire items first.");
+        return;
+      }
+      
+      let text = `Halo Admin DAPA SHOP, saya pelanggan atas nama *${currentUser}*, ingin melakukan pemesanan:\n\n`;
+      let total = 0;
+      cartData.forEach((item, index) => { 
+        let itemTotal = item.numPrice * item.qty;
+        text += `${index + 1}. ${item.name} (x${item.qty}) - Rp ${itemTotal.toLocaleString('id-ID')}\n`; 
+        total += itemTotal;
+      });
+      text += `\n*TOTAL PEMBAYARAN: Rp ${total.toLocaleString('id-ID')}*\n\nMohon instruksi selanjutnya untuk pembayaran.`;
+      
+      window.open(`https://wa.me/6282186807507?text=${encodeURIComponent(text)}`, '_blank');
+      toggleCart();
+    }
+
+    // --- SEARCH INTERACTION ---
+    document.getElementById('holoSearch').addEventListener('input', (e) => {
+      renderProducts(e.target.value);
+    });
+
+    // --- CANVAS PARTICLES ---
+    const canvas = document.getElementById("particleCanvas");
+    const ctx = canvas.getContext("2d");
+    let particles = [];
+    
+    function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+    window.addEventListener("resize", resize); resize();
+
+    class Particle {
+      constructor() {
+        this.x = Math.random() * canvas.width; this.y = Math.random() * canvas.height;
+        this.size = Math.random() * 1.5 + 0.5;
+        this.speedY = (Math.random() * -0.5) - 0.1;
+        this.opacity = Math.random() * 0.5 + 0.1;
+      }
+      update() {
+        this.y += this.speedY;
+        if (this.y < 0) { this.y = canvas.height; this.x = Math.random() * canvas.width; }
+      }
+      draw() {
+        ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(184, 41, 255, ${this.opacity})`; ctx.fill();
+        ctx.shadowBlur = 4; ctx.shadowColor = "rgba(184, 41, 255, 0.4)";
+      }
+    }
+
+    function initParticles() {
+      particles = [];
+      const count = (canvas.width * canvas.height) / 15000;
+      for (let i = 0; i < count; i++) particles.push(new Particle());
+    }
+
+    function animateParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach(p => { p.update(); p.draw(); });
+      requestAnimationFrame(animateParticles);
+    }
+    initParticles(); animateParticles();
+  </script>
+</body>
+</html>
